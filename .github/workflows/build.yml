@@ -1,0 +1,24 @@
+name: Build Nova Player APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Unzip & Build Debug APK
+        run: |
+          ZIP=$(ls -t *.zip | head -n 1)
+          unzip -oq "$ZIP" -d src
+          cd src/nova-player
+          gradle assembleLightweightDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovaPlayer-v1.1-APK
+          path: src/nova-player/app/build/outputs/apk/lightweight/debug/*.apk
